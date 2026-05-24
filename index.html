@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Martin Gayot — BDM Latin America · AST SpaceMobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600;700;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --void: #03040A;
+  --deep: #070B18;
+  --card: #0C1020;
+  --blue: #1A6BFF;
+  --blue-dim: rgba(26,107,255,0.12);
+  --blue-glow: rgba(26,107,255,0.5);
+  --cyan: #00E5FF;
+  --cyan-dim: rgba(0,229,255,0.08);
+  --white: #EEF2FF;
+  --gray: #5A6080;
+  --gray-light: #8890B0;
+  --rule: rgba(238,242,255,0.06);
+  --outfit: 'Outfit', sans-serif;
+  --serif: 'Instrument Serif', serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--outfit);
+  background: var(--void);
+  color: var(--white);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* STAR FIELD */
+#starfield {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* CURSOR */
+.cursor {
+  width: 5px; height: 5px;
+  background: var(--cyan);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  box-shadow: 0 0 8px var(--cyan);
+}
+.cursor-ring {
+  width: 30px; height: 30px;
+  border: 1px solid rgba(0,229,255,0.4);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: all 0.08s linear;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1.25rem 3rem;
+  background: rgba(3,4,10,0.85);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.nav-signal {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-family: var(--outfit);
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.signal-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 6px var(--cyan);
+  animation: pulse 2s ease infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a {
+  font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--gray); text-decoration: none; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--cyan); }
+
+.nav-target {
+  font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--void);
+  background: var(--cyan);
+  padding: 0.3rem 0.8rem;
+  font-weight: 600;
+}
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  overflow: hidden;
+  align-items: center;
+  padding-top: 4rem;
+}
+
+.hero-nebula {
+  position: absolute;
+  width: 800px; height: 800px;
+  background: radial-gradient(circle at 30% 50%, rgba(26,107,255,0.08) 0%, rgba(0,229,255,0.04) 40%, transparent 70%);
+  top: -200px; left: -200px;
+  pointer-events: none;
+}
+.hero-nebula-2 {
+  position: absolute;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(0,229,255,0.05) 0%, transparent 70%);
+  bottom: 0; right: 10%;
+  pointer-events: none;
+}
+
+/* ORBIT RING */
+.orbit-container {
+  position: absolute;
+  right: -100px; top: 50%;
+  transform: translateY(-50%);
+  width: 600px; height: 600px;
+  pointer-events: none;
+}
+.orbit-ring {
+  position: absolute; inset: 0;
+  border: 1px solid rgba(26,107,255,0.12);
+  border-radius: 50%;
+  animation: orbitSpin 30s linear infinite;
+}
+.orbit-ring-2 {
+  position: absolute;
+  inset: 80px;
+  border: 1px solid rgba(0,229,255,0.08);
+  border-radius: 50%;
+  animation: orbitSpin 20s linear infinite reverse;
+}
+.orbit-ring-3 {
+  position: absolute;
+  inset: 160px;
+  border: 1px solid rgba(26,107,255,0.06);
+  border-radius: 50%;
+  animation: orbitSpin 15s linear infinite;
+}
+.orbit-dot {
+  position: absolute;
+  width: 8px; height: 8px;
+  background: var(--blue);
+  border-radius: 50%;
+  top: -4px; left: 50%;
+  margin-left: -4px;
+  box-shadow: 0 0 10px var(--blue-glow);
+}
+.orbit-dot-cyan {
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+  top: auto; bottom: -4px;
+}
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.hero-left {
+  padding: 4rem 3rem;
+  position: relative; z-index: 1;
+}
+
+.hero-coords {
+  font-family: var(--outfit);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 2rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.hero-coords::before {
+  content: '';
+  width: 32px; height: 1px;
+  background: linear-gradient(to right, var(--cyan), transparent);
+}
+
+.hero-name {
+  font-family: var(--serif);
+  font-size: clamp(3.5rem, 6vw, 6rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+.hero-name em {
+  font-style: italic;
+  color: var(--cyan);
+}
+
+.hero-title {
+  font-family: var(--outfit);
+  font-size: 0.75rem;
+  font-weight: 300;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gray-light);
+  margin-bottom: 2.5rem;
+}
+
+.hero-summary {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--gray-light);
+  max-width: 46ch;
+  margin-bottom: 2.5rem;
+  font-weight: 300;
+  border-left: 1px solid var(--blue);
+  padding-left: 1.25rem;
+}
+
+.hero-tags {
+  display: flex; gap: 0.6rem; flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.hero-tag {
+  font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase;
+  border: 1px solid var(--rule);
+  padding: 0.3rem 0.75rem;
+  color: var(--gray-light);
+  transition: all 0.2s;
+}
+.hero-tag:hover { border-color: var(--cyan); color: var(--cyan); }
+.hero-tag.active { border-color: rgba(0,229,255,0.4); color: var(--cyan); background: var(--cyan-dim); }
+
+.hero-contact {
+  font-size: 0.72rem; color: var(--gray);
+  display: flex; flex-direction: column; gap: 0.3rem;
+  font-weight: 300;
+}
+.hero-contact a { color: var(--gray-light); text-decoration: none; transition: color 0.2s; }
+.hero-contact a:hover { color: var(--cyan); }
+
+/* COVERAGE SECTION */
+.coverage {
+  background: var(--deep);
+  padding: 5rem 3rem;
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.coverage-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  background: var(--rule);
+  margin-top: 2.5rem;
+}
+
+.coverage-card {
+  background: var(--deep);
+  padding: 2rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s;
+  border-right: 1px solid var(--rule);
+}
+.coverage-card:last-child { border-right: none; }
+.coverage-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transition: transform 0.4s;
+}
+.coverage-card:hover { background: var(--card); }
+.coverage-card:hover::before { transform: scaleX(1); }
+
+.coverage-flag { font-size: 1.5rem; margin-bottom: 0.75rem; }
+.coverage-country { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.3rem; }
+.coverage-detail { font-size: 0.7rem; color: var(--gray); line-height: 1.6; font-weight: 300; }
+
+/* SECTION LABELS */
+.section-label {
+  font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--blue); margin-bottom: 0.75rem;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.section-label::before {
+  content: '';
+  width: 20px; height: 1px;
+  background: var(--blue);
+}
+
+.section-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-bottom: 3rem;
+}
+
+/* EXPERIENCE */
+.section { padding: 6rem 3rem; position: relative; z-index: 1; }
+.section-alt { background: var(--deep); }
+
+.exp-grid { display: flex; flex-direction: column; }
+
+.exp-item {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 3rem;
+  padding: 2.5rem 0;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+}
+.exp-item:first-child { border-top: 1px solid var(--rule); }
+
+.exp-date { font-size: 0.62rem; color: var(--blue); letter-spacing: 0.08em; padding-top: 0.25rem; font-weight: 300; }
+
+.exp-company {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  margin-bottom: 0.2rem;
+  transition: color 0.2s;
+  font-style: italic;
+}
+.exp-item:hover .exp-company { color: var(--cyan); }
+
+.exp-role {
+  font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gray); margin-bottom: 0.75rem; font-weight: 300;
+}
+
+.exp-expand { display: none; flex-direction: column; gap: 0.4rem; margin-top: 0.5rem; }
+.exp-expand.open { display: flex; }
+.exp-expand li {
+  font-size: 0.85rem; color: var(--gray-light); line-height: 1.75;
+  list-style: none; padding-left: 1rem; position: relative; font-weight: 300;
+}
+.exp-expand li::before { content: '▸'; position: absolute; left: 0; color: var(--blue); font-size: 0.65rem; top: 0.2rem; }
+
+.exp-btn {
+  font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--blue); background: none; border: none; cursor: pointer;
+  font-family: var(--outfit); display: flex; align-items: center; gap: 0.3rem;
+  margin-top: 0.3rem; padding: 0; transition: color 0.2s;
+}
+.exp-btn:hover { color: var(--cyan); }
+
+/* STATS */
+.stats-bar {
+  background: var(--blue);
+  padding: 3rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  position: relative; z-index: 1;
+}
+.stat-item {
+  padding: 1.5rem 2rem;
+  border-right: 1px solid rgba(255,255,255,0.15);
+  text-align: center;
+}
+.stat-item:last-child { border-right: none; }
+.stat-num {
+  font-family: var(--serif);
+  font-size: 3rem;
+  font-weight: 400;
+  line-height: 1;
+  margin-bottom: 0.4rem;
+  font-style: italic;
+}
+.stat-label { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.7; font-weight: 300; }
+
+/* COMPETENCIES */
+.comp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--rule); }
+.comp-card {
+  background: var(--void);
+  padding: 2rem;
+  position: relative; overflow: hidden;
+  transition: background 0.3s;
+}
+.comp-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, var(--blue), var(--cyan));
+  transform: scaleX(0);
+  transition: transform 0.4s;
+}
+.comp-card:hover { background: var(--card); }
+.comp-card:hover::after { transform: scaleX(1); }
+
+.comp-num { font-family: var(--serif); font-size: 2.5rem; color: rgba(26,107,255,0.15); margin-bottom: 0.75rem; font-style: italic; }
+.comp-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem; }
+.comp-desc { font-size: 0.8rem; color: var(--gray); line-height: 1.7; font-weight: 300; }
+
+/* EDUCATION */
+.edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.edu-card {
+  background: var(--card);
+  padding: 2rem;
+  border: 1px solid var(--rule);
+  position: relative; overflow: hidden;
+}
+.edu-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0;
+  width: 2px; height: 100%;
+  background: linear-gradient(to bottom, var(--blue), var(--cyan));
+}
+.edu-deg { font-family: var(--serif); font-size: 1.05rem; margin-bottom: 0.3rem; font-style: italic; }
+.edu-school { font-size: 0.8rem; color: var(--gray-light); margin-bottom: 0.2rem; font-weight: 300; }
+.edu-dates { font-size: 0.62rem; color: var(--blue); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 300; }
+
+/* FOOTER */
+footer {
+  background: var(--deep);
+  border-top: 1px solid var(--rule);
+  padding: 3rem;
+  display: flex; justify-content: space-between; align-items: center;
+  position: relative; z-index: 1;
+}
+.footer-name { font-family: var(--serif); font-size: 1.5rem; font-style: italic; }
+.footer-name span { color: var(--cyan); }
+.footer-right { text-align: right; font-size: 0.72rem; color: var(--gray); line-height: 2; font-weight: 300; }
+.footer-right a { color: var(--blue); text-decoration: none; }
+
+/* FADE IN */
+.fade { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.fade.in { opacity: 1; transform: translateY(0); }
+
+/* HERO ANIMATIONS */
+@keyframes heroUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+.hero-coords { animation: heroUp 0.6s ease 0.1s both; }
+.hero-name { animation: heroUp 0.7s ease 0.2s both; }
+.hero-title { animation: heroUp 0.6s ease 0.3s both; }
+.hero-summary { animation: heroUp 0.6s ease 0.4s both; }
+.hero-tags { animation: heroUp 0.6s ease 0.5s both; }
+.hero-contact { animation: heroUp 0.6s ease 0.6s both; }
+
+@media (max-width: 900px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-left { padding: 7rem 1.5rem 3rem; }
+  .orbit-container { display: none; }
+  .coverage-grid { grid-template-columns: 1fr 1fr; }
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+  .section { padding: 4rem 1.5rem; }
+  .comp-grid { grid-template-columns: 1fr; }
+  .edu-grid { grid-template-columns: 1fr; }
+  .exp-item { grid-template-columns: 1fr; gap: 0.5rem; }
+  footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+  .footer-right { text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<nav>
+  <div class="nav-signal">
+    <div class="signal-dot"></div>
+    Signal Active
+  </div>
+  <ul class="nav-links">
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#coverage">LATAM</a></li>
+    <li><a href="#competencies">Skills</a></li>
+    <li><a href="#education">Education</a></li>
+  </ul>
+  <span class="nav-target">BDM · LATAM · AST SpaceMobile</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-nebula"></div>
+  <div class="hero-nebula-2"></div>
+  <div class="orbit-container">
+    <div class="orbit-ring"><div class="orbit-dot"></div></div>
+    <div class="orbit-ring-2"><div class="orbit-dot orbit-dot-cyan"></div></div>
+    <div class="orbit-ring-3"></div>
+  </div>
+
+  <div class="hero-left">
+    <div class="hero-coords">BDM · Latin America · Miami, FL</div>
+    <h1 class="hero-name">Martin<br><em>Gayot</em></h1>
+    <p class="hero-title">Business Development · Latin America · EN / FR / ES</p>
+    <p class="hero-summary">6+ years opening markets, building partnerships, and closing commercial deals across Latin America and the Caribbean — in the same underserved regions AST SpaceMobile is connecting to the global network.</p>
+    <div class="hero-tags">
+      <span class="hero-tag active">LATAM Markets</span>
+      <span class="hero-tag active">Full Sales Cycle</span>
+      <span class="hero-tag active">Miami Based</span>
+      <span class="hero-tag active">EN / FR / ES</span>
+      <span class="hero-tag">U.S. Permanent Resident</span>
+    </div>
+    <div class="hero-contact">
+      <span>+1 817 718 1588</span>
+      <a href="mailto:martinhgayot@outlook.com">martinhgayot@outlook.com</a>
+      <span>Miami, Florida · Open to Extensive LATAM Travel</span>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num"><span class="count-up" data-target="236">0</span></div>
+    <div class="stat-label">Accounts Managed</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num"><span class="count-up" data-target="6">0</span>+</div>
+    <div class="stat-label">Years in LATAM BD</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num"><span class="count-up" data-target="21">0</span>+</div>
+    <div class="stat-label">Consulting Clients</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num"><span class="count-up" data-target="5">0</span></div>
+    <div class="stat-label">Countries Lived In</div>
+  </div>
+</div>
+
+<!-- LATAM COVERAGE -->
+<section class="coverage" id="coverage">
+  <div class="section-label">01 · Geographic Reach</div>
+  <h2 class="section-title">LATAM Market Knowledge</h2>
+  <div class="coverage-grid">
+    <div class="coverage-card fade">
+      <div class="coverage-flag">🇧🇿</div>
+      <div class="coverage-country">Belize</div>
+      <div class="coverage-detail">3 years on the ground. 236 accounts. 4 regions. Deep market knowledge in a connectivity-constrained Caribbean market.</div>
+    </div>
+    <div class="coverage-card fade">
+      <div class="coverage-flag">🇲🇽</div>
+      <div class="coverage-country">Mexico</div>
+      <div class="coverage-detail">Industry conference attendance. Commercial partnerships. Regional business development activity.</div>
+    </div>
+    <div class="coverage-card fade">
+      <div class="coverage-flag">🇵🇦</div>
+      <div class="coverage-country">Panama</div>
+      <div class="coverage-detail">Regional industry events. Partner network development. Cross-border commercial relationships.</div>
+    </div>
+    <div class="coverage-card fade">
+      <div class="coverage-flag">🇺🇸</div>
+      <div class="coverage-country">Miami Gateway</div>
+      <div class="coverage-detail">Miami resident. LATAM hub for North American commercial corridors. Daily engagement with LATAM business community.</div>
+    </div>
+    <div class="coverage-card fade">
+      <div class="coverage-flag">🌎</div>
+      <div class="coverage-country">Wider Americas</div>
+      <div class="coverage-detail">Professional networks across Caribbean and Central America. Ready to expand across South America immediately.</div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="section section-alt" id="experience">
+  <div class="section-label">02 · Work History</div>
+  <h2 class="section-title">Experience</h2>
+  <div class="exp-grid">
+
+    <div class="exp-item fade" onclick="toggleExp(this)">
+      <div class="exp-date">Jan 2022 – Oct 2024</div>
+      <div>
+        <div class="exp-company">Vacasa</div>
+        <div class="exp-role">Business Development Manager, Latin America · Remote</div>
+        <button class="exp-btn">+ View detail</button>
+        <ul class="exp-expand">
+          <li>Built pipeline from zero across Latin America and Caribbean markets — grew regional portfolio to 236 accounts across 4 markets.</li>
+          <li>Sold technology-enabled solutions including OTA connectivity, payment processing infrastructure, and real-time data management systems to operators in connectivity-constrained emerging markets.</li>
+          <li>Full sales cycle ownership — prospecting, stakeholder engagement, commercial proposals, contract negotiation, and closing.</li>
+          <li>Navigated complex regulatory and cultural environments across multiple LATAM jurisdictions.</li>
+          <li>Provided regular market intelligence and competitive analysis to senior leadership.</li>
+          <li>Represented the company at regional industry events and forums across Latin America.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="exp-item fade" onclick="toggleExp(this)">
+      <div class="exp-date">Apr 2022 – Dec 2025</div>
+      <div>
+        <div class="exp-company">Canopy Consulting</div>
+        <div class="exp-role">Founder · Belize, Remote</div>
+        <button class="exp-btn">+ View detail</button>
+        <ul class="exp-expand">
+          <li>Founded and scaled a consulting practice — 21+ LATAM and Caribbean clients across construction, hospitality, and tourism.</li>
+          <li>Advised on technology adoption and digital transformation in connectivity-constrained markets — firsthand insight into the infrastructure gaps AST SpaceMobile is solving.</li>
+          <li>Full commercial cycle — pipeline development, proposals, contract negotiation, and delivery.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="exp-item fade" onclick="toggleExp(this)">
+      <div class="exp-date">Oct 2024 – Mar 2026</div>
+      <div>
+        <div class="exp-company">Rethink Wealth / Guardian</div>
+        <div class="exp-role">Financial Advisor · Miami, FL</div>
+        <button class="exp-btn">+ View detail</button>
+        <ul class="exp-expand">
+          <li>Built and managed a commercial pipeline through outbound prospecting and referral networks.</li>
+          <li>Engaged with LATAM-connected corporate clients in the Miami market.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="exp-item fade" onclick="toggleExp(this)">
+      <div class="exp-date">Dec 2016 – Nov 2017</div>
+      <div>
+        <div class="exp-company">First Law International</div>
+        <div class="exp-role">Operations & Partnerships · Brussels, Belgium</div>
+        <button class="exp-btn">+ View detail</button>
+        <ul class="exp-expand">
+          <li>Managed relationships across 90+ global partner firms spanning 100+ jurisdictions including Latin America.</li>
+          <li>Coordinated international conference in Barcelona for 250+ attendees.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="exp-item fade" onclick="toggleExp(this)">
+      <div class="exp-date">Feb 2019 – May 2021</div>
+      <div>
+        <div class="exp-company">Deloitte</div>
+        <div class="exp-role">Financial Auditor · Luxembourg, EU</div>
+        <button class="exp-btn">+ View detail</button>
+        <ul class="exp-expand">
+          <li>Developed analytical rigour, structured problem-solving, and executive communication skills.</li>
+          <li>Worked with senior stakeholders across multinational organisations in Luxembourg's complex regulatory environment.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- COMPETENCIES -->
+<section class="section" id="competencies">
+  <div class="section-label">03 · Core Skills</div>
+  <h2 class="section-title">Competencies</h2>
+  <div class="comp-grid">
+    <div class="comp-card fade"><div class="comp-num">01</div><div class="comp-title">LATAM Market Development</div><div class="comp-desc">Opening new markets, building pipelines from zero, and closing commercial deals across LATAM and Caribbean — deep regional business culture and regulatory knowledge.</div></div>
+    <div class="comp-card fade"><div class="comp-num">02</div><div class="comp-title">Full Sales Cycle</div><div class="comp-desc">Lead generation through contract execution — prospecting, stakeholder engagement, commercial proposals, negotiation, and closing in complex, long-cycle environments.</div></div>
+    <div class="comp-card fade"><div class="comp-num">03</div><div class="comp-title">Tech Solution Sales</div><div class="comp-desc">Selling complex technology solutions to non-technical buyers in emerging markets — strong instincts for positioning innovative products to regional decision-makers.</div></div>
+    <div class="comp-card fade"><div class="comp-num">04</div><div class="comp-title">Strategic Partnerships</div><div class="comp-desc">Building and maintaining partner networks, teaming arrangements, and channel relationships across diverse Latin American markets.</div></div>
+    <div class="comp-card fade"><div class="comp-num">05</div><div class="comp-title">Market Intelligence</div><div class="comp-desc">Monitoring regional trends, regulatory developments, and competitive activity — translating intelligence into strategic recommendations for senior leadership.</div></div>
+    <div class="comp-card fade"><div class="comp-num">06</div><div class="comp-title">Multilingual</div><div class="comp-desc">Native English and French, professional Spanish — essential for executive engagement and partnership development across Latin American markets and MNO stakeholders.</div></div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section class="section section-alt" id="education">
+  <div class="section-label">04 · Education</div>
+  <h2 class="section-title">Academic Background</h2>
+  <div class="edu-grid">
+    <div class="edu-card fade">
+      <div class="edu-deg">Master's in International Business</div>
+      <div class="edu-school">Solvay Brussels School of Economics & Management, Belgium</div>
+      <div class="edu-dates">2019 – 2021 · Graduated with distinctions</div>
+    </div>
+    <div class="edu-card fade">
+      <div class="edu-deg">Bachelor in Business Communications</div>
+      <div class="edu-school">Emlyon Business School, France</div>
+      <div class="edu-dates">2016 – 2019 · Graduated with honors · Top 15%</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-name">Martin <span>Gayot</span></div>
+  <div class="footer-right">
+    <a href="tel:+18177181588">+1 817 718 1588</a><br>
+    <a href="mailto:martinhgayot@outlook.com">martinhgayot@outlook.com</a><br>
+    Miami, Florida · U.S. Permanent Resident
+  </div>
+</footer>
+
+<script>
+// STARFIELD
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function initStars() {
+  stars = [];
+  for (let i = 0; i < 200; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.2,
+      opacity: Math.random() * 0.7 + 0.1,
+      speed: Math.random() * 0.15 + 0.02,
+      twinkle: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.twinkle += 0.008;
+    const op = s.opacity * (0.6 + 0.4 * Math.sin(s.twinkle));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(180,200,255,${op})`;
+    ctx.fill();
+    s.y += s.speed;
+    if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
+  });
+  requestAnimationFrame(drawStars);
+}
+
+resize();
+initStars();
+drawStars();
+window.addEventListener('resize', () => { resize(); initStars(); });
+
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+});
+function animRing() {
+  rx += (mx - rx) * 0.1; ry += (my - ry) * 0.1;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+document.querySelectorAll('a, button, .comp-card, .coverage-card, .exp-item').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; ring.style.opacity = '0.2'; });
+  el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.opacity = '1'; });
+});
+
+// TOGGLE EXP
+function toggleExp(item) {
+  const ul = item.querySelector('.exp-expand');
+  const btn = item.querySelector('.exp-btn');
+  const open = ul.classList.toggle('open');
+  btn.textContent = open ? '− Hide detail' : '+ View detail';
+}
+
+// INTERSECTION OBSERVER
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) setTimeout(() => e.target.classList.add('in'), i * 80);
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade').forEach(el => obs.observe(el));
+
+// COUNT UP
+const statsObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.count-up').forEach(el => {
+        const target = parseInt(el.dataset.target);
+        let n = 0;
+        const step = target / 60;
+        const t = setInterval(() => {
+          n += step;
+          if (n >= target) { el.textContent = target; clearInterval(t); return; }
+          el.textContent = Math.floor(n);
+        }, 16);
+      });
+      statsObs.disconnect();
+    }
+  });
+}, { threshold: 0.3 });
+statsObs.observe(document.querySelector('.stats-bar'));
+</script>
+</body>
+</html>
